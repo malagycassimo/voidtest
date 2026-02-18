@@ -2,8 +2,10 @@
 
 import React, { useMemo } from "react"
 import {
-  LineChart,
-  Line,
+  AreaChart, // Mudamos de LineChart para AreaChart
+  Area,      // Mudamos de Line para Area
+  // LineChart,
+  // Line,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -13,8 +15,10 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export interface MetricPoint {
-  time: string
-  value: number
+
+  id: string;
+  value: number;
+  time?: string;
 }
 
 interface MetricsChartProps {
@@ -42,57 +46,62 @@ function CustomTooltip({ active, payload, label }: {
 
 export const MetricsChart = React.memo(function MetricsChart({ data }: MetricsChartProps) {
   return (
-    <Card className="border-border bg-card h-full">
-      <CardHeader className="pb-2">
+    <Card className="border-border bg-card h-full flex flex-col overflow-hidden">
+      <CardHeader className="pb-2 shrink-0">
         <CardTitle className="text-sm font-medium text-muted-foreground">
           Real-time Value Metrics
         </CardTitle>
       </CardHeader>
-      <CardContent className="h-[320px]">
-        {data.length === 0 ? (
-          <div className="flex h-full items-center justify-center">
-            <div className="h-full w-full rounded-md border border-dashed border-border" />
-          </div>
-        ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart
-              data={data}
-              margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
-            >
-              <CartesianGrid
-                strokeDasharray="3 3"
-                stroke="#1e1e45"
-                vertical={false}
-              />
-              <XAxis
-                dataKey="time"
-                stroke="#6b7280"
-                fontSize={10}
-                tickLine={false}
-                axisLine={false}
-                interval="preserveStart"
-                minTickGap={50}
-              />
-              <YAxis
-                stroke="#6b7280"
-                fontSize={10}
-                tickLine={false}
-                axisLine={false}
-                domain={['dataMin - 10', 'dataMax + 10']}
-              />
-              <Tooltip content={<CustomTooltip />} isAnimationActive={false} />
+      <CardContent className="flex-1 min-h-0 p-0 pr-4">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart
+            data={data}
+            margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
+          >
+            {/* DEFINIÇÃO DO GRADIENTE */}
+            <defs>
+              <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#7c3aed" stopOpacity={0} />
+              </linearGradient>
+            </defs>
 
-              <Line
-                type="linear"
-                dataKey="value"
-                stroke="#7c3aed"
-                strokeWidth={2}
-                dot={false}
-                isAnimationActive={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        )}
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke="#1e1e45"
+              vertical={false}
+            />
+            <XAxis
+              dataKey="id"
+              stroke="#6b7280"
+              fontSize={10}
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(val) => `#${val}`}
+              minTickGap={30}
+            />
+            <YAxis
+              stroke="#6b7280"
+              fontSize={10}
+              tickLine={false}
+              axisLine={false}
+              domain={[0, 1000]}
+              ticks={[0, 250, 500, 750, 1000]}
+            />
+            <Tooltip content={<CustomTooltip />} isAnimationActive={false} />
+
+            {/* O COMPONENTE AREA COM O GRADIENTE APLICADO */}
+            <Area
+              type="monotone"
+              dataKey="value"
+              stroke="#7c3aed"
+              strokeWidth={2}
+              fillOpacity={1}
+              fill="url(#colorValue)" // Referência ao ID do gradiente acima
+              isAnimationActive={false}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
       </CardContent>
     </Card>
   )

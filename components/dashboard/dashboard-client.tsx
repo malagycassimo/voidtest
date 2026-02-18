@@ -102,16 +102,19 @@ export function DashboardClient() {
           return updated.slice(0, 15);
         });
 
+
         // 3. ATUALIZAÇÃO DO GRÁFICO (MÉTRICAS)
         setMetrics(prev => {
-          const newPoints = batch.map(d => ({
-            time: new Date(d.timestamp).getMilliseconds().toString(),
-            value: d.value
+          const newPoints: MetricPoint[] = batch.map(d => ({
+            id: String(d.id).padStart(6, '0').slice(-6),
+            value: Number(d.value)
           }));
 
           const combined = [...prev, ...newPoints];
-          return combined.slice(-40);
+          return combined.slice(-30);
         });
+
+
       }
     }, 50);
 
@@ -155,9 +158,20 @@ export function DashboardClient() {
           {activeTab === "dashboard" && (
             <div className="flex flex-col gap-6">
               <StatsCards totalRecords={totalRecords} throughput={throughput} latestValue={latestValue} percentChange={percentChange} />
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr]">
+              {/* <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr]">
                 <MetricsChart data={metrics} />
                 <LiveLogStream logs={logs} bufferSize={MAX_LOG_ENTRIES} />
+              </div> */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr] h-[400px]">
+                {/* O container do gráfico */}
+                <div className="min-h-0 h-full">
+                  <MetricsChart data={metrics} />
+                </div>
+
+                {/* O container da tabela */}
+                <div className="min-h-0 h-full">
+                  <LiveLogStream logs={logs} />
+                </div>
               </div>
             </div>
           )}
